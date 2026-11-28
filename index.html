@@ -342,12 +342,10 @@
         <fieldset>
           <legend>Letter style</legend>
           <select id="letter-style" name="style">
-            <option value="tracedSans" selected>Reading Sans / Reconstructed</option>
+            <option value="photoSans" selected>Reading Sans / Photo Traced</option>
+            <option value="tracedSans">Reading Sans / Reconstructed</option>
             <option value="tracedSlab">Reading Slab Serif / Reconstructed</option>
-            <option value="photoSans">Reading Sans / Photo Traced</option>
-            <option value="photoSlab">Reading Slab Serif / Photo Traced</option>
           </select>
-          <p class="hint" id="style-hint">Complete A–Z SVG outlines, anchored by photographed LINFIELD letters and reconstructed from the broader Reading sign collection.</p>
         </fieldset>
 
         <fieldset>
@@ -355,22 +353,16 @@
           <select id="sign-color" name="color">
             <option value="blue">Reference blue</option>
             <option value="navy">Dark weathered navy</option>
-            <option value="black">Black enamel</option>
-            <option value="custom">Custom color</option>
           </select>
           <div class="color-adjuster">
             <input id="custom-color" name="customColor" type="color" value="#355aa6" aria-label="Adjust sign color">
             <output class="color-value" id="color-value" for="custom-color">#355AA6</output>
           </div>
-          <p class="hint">Choose a starting color, then use the swatch to fine-tune it. Your choice is remembered on this device.</p>
+          <p class="hint">Choose blue or navy, then use the swatch to fine-tune it. Your choice is remembered on this device.</p>
         </fieldset>
 
         <fieldset>
           <legend>Sign proportions</legend>
-          <select id="sign-proportions" name="proportions">
-            <option value="standard" selected>Standard drawing 659-A (1931)</option>
-            <option value="classic">Compact (earlier maker layout)</option>
-          </select>
           <label class="checkbox"><input id="mounting-screws" name="screws" type="checkbox" checked> Show mounting screws</label>
           <p class="hint">659-A: 12" board, 1" border, 2" clipped corners, 6" letters, 3" end margins; length varies with the name. Screws are spaced no more than 10" apart.</p>
         </fieldset>
@@ -397,31 +389,20 @@
     (() => {
       const SVG_NS = "http://www.w3.org/2000/svg";
       const MAX_CHARS = 24;
+      const SETTINGS_VERSION = 2;
       const EDGE_STROKE = 2;
       // Reading Company drawing 659-A (June 1931): 12" board, 1" border,
       // 2" clipped corners, 6" letters with 2" above and below, and at least
       // 3" between the border and the first and last letters. 1" = 22 units.
       const INCH = 22;
-      const proportionProfiles = {
-        standard: {
-          height: 12 * INCH,
-          frame: 1 * INCH,
-          cut: 2 * INCH,
-          capHeight: 6 * INCH,
-          endPadding: 3 * INCH,
-          minWidth: 24 * INCH,
-          inch: INCH
-        },
-        classic: {
-          height: 260,
-          frame: 14,
-          cut: 60,
-          capHeight: 120,
-          endPadding: 32,
-          extraWidth: 190,
-          minWidth: 560,
-          inch: 260 / 12
-        }
+      const standardProportions = {
+        height: 12 * INCH,
+        frame: 1 * INCH,
+        cut: 2 * INCH,
+        capHeight: 6 * INCH,
+        endPadding: 3 * INCH,
+        minWidth: 24 * INCH,
+        inch: INCH
       };
       // The outer rim stroke straddles the sign boundary, so the artwork is
       // padded by half of it. Without this the outward half is clipped on the
@@ -429,8 +410,7 @@
       const PAD = EDGE_STROKE / 2;
       const colors = {
         blue: { board: "#355aa6", trim: "#d9d4c7", letters: "#f2ecd9", edge: "#b8b2a4" },
-        navy: { board: "#171c31", trim: "#d9d4c7", letters: "#f2ecd9", edge: "#b8b2a4" },
-        black: { board: "#252525", trim: "#d9d4c7", letters: "#f2ecd9", edge: "#b8b2a4" }
+        navy: { board: "#171c31", trim: "#d9d4c7", letters: "#f2ecd9", edge: "#b8b2a4" }
       };
       // Outlines traced from the Reading Company board at Linfield, PA.
       // Coordinates are normalised so the cap height is 1000 units, with
@@ -461,29 +441,14 @@
           fallback: "tracedSans",
           approximateFamily: "'Avenir Next Condensed', 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif",
           approximateTracking: 5
-        },
-        photoSlab: {
-          traced: "photoSlab",
-          fallback: "tracedSlab",
-          approximateFamily: "Rockwell, 'Roboto Slab', 'Bookman Old Style', 'Times New Roman', serif",
-          approximateTracking: 3
         }
-      };
-
-      const styleHints = {
-        tracedSans: "Complete A–Z outlines reconstructed to match the Reading sans-serif boards. Every letter is available.",
-        tracedSlab: "Complete A–Z outlines reconstructed to match the Reading slab-serif boards. Every letter is available.",
-        photoSans: "Complete A–Z coverage from photographed Reading Company signs. LINFIELD's D, E, F, I, L and N are unchanged; other photographed letters are normalized to LINFIELD's proportions and stroke weight.",
-        photoSlab: "Photographed slab-serif letters from AMBLER, PERKIOMEN, EXIT, ZIONSVILLE and KUTZTOWN are normalized to Rockwell proportions and matched stroke weight. The remaining letters are inferred, not direct photo traces."
       };
 
       const form = document.querySelector("#sign-form");
       const nameInput = document.querySelector("#station-name");
       const styleInput = document.querySelector("#letter-style");
-      const styleHint = document.querySelector("#style-hint");
       const colorInput = document.querySelector("#sign-color");
       const customColorInput = document.querySelector("#custom-color");
-      const proportionsInput = document.querySelector("#sign-proportions");
       const screwsInput = document.querySelector("#mounting-screws");
       const colorValue = document.querySelector("#color-value");
       let preview = document.querySelector("#sign-preview");
@@ -601,7 +566,7 @@
         const style = letterStyles[styleKey];
         const library = tracedLibraries[style.traced];
         const palette = { ...colors.blue, board: boardColor };
-        const geometry = proportionProfiles[options.proportions] || proportionProfiles.standard;
+        const geometry = standardProportions;
         const { height, frame, cut, capHeight, endPadding } = geometry;
 
         const layout = layoutWithOutlines(name, library, style, capHeight);
@@ -688,7 +653,6 @@
         const boardColor = customColorInput.value;
         count.textContent = `${Array.from(nameInput.value).length} / ${MAX_CHARS}`;
         colorValue.textContent = boardColor.toUpperCase();
-        styleHint.textContent = styleHints[styleInput.value];
         const valid = /^[A-Z0-9 &' .-]+$/.test(name) && name.length > 0 && name.length <= MAX_CHARS;
 
         if (!name) {
@@ -722,7 +686,6 @@
           }[activeStyle];
           const approximate = approximateCharacters(name, activeStyle);
           const renderedPreview = buildSign(name, activeStyle, boardColor, {
-            proportions: proportionsInput.value,
             screws: screwsInput.checked
           });
           renderedPreview.id = "sign-preview";
@@ -733,11 +696,11 @@
           svgButton.disabled = false;
           pngButton.disabled = false;
           localStorage.setItem("reading-sign-settings", JSON.stringify({
+            version: SETTINGS_VERSION,
             station: nameInput.value,
             style: styleInput.value,
             color: colorInput.value,
             customColor: boardColor,
-            proportions: proportionsInput.value,
             screws: screwsInput.checked
           }));
           const messages = [];
@@ -823,14 +786,12 @@
       form.addEventListener("submit", (event) => event.preventDefault());
       nameInput.addEventListener("input", refresh);
       styleInput.addEventListener("change", refresh);
-      proportionsInput.addEventListener("change", refresh);
       screwsInput.addEventListener("change", refresh);
       colorInput.addEventListener("change", () => {
-        if (colorInput.value !== "custom") customColorInput.value = colors[colorInput.value].board;
+        customColorInput.value = colors[colorInput.value].board;
         refresh();
       });
       customColorInput.addEventListener("input", () => {
-        colorInput.value = "custom";
         refresh();
       });
 
@@ -838,18 +799,19 @@
         const saved = JSON.parse(localStorage.getItem("reading-sign-settings"));
         if (saved && typeof saved === "object") {
           if (typeof saved.station === "string") nameInput.value = saved.station.slice(0, MAX_CHARS);
-          const savedStyle = saved.style === "traced" ? "tracedSans" : saved.style;
+          const savedStyle = saved.version !== SETTINGS_VERSION
+            && ["traced", "tracedSans", "photoSlab"].includes(saved.style)
+            ? "photoSans"
+            : saved.style;
           if (savedStyle in letterStyles) styleInput.value = savedStyle;
-          if (saved.color === "custom" || saved.color in colors) {
-            colorInput.value = saved.color;
-            if (/^#[0-9a-f]{6}$/i.test(saved.customColor)) customColorInput.value = saved.customColor;
+          const savedColor = ["blue", "navy"].includes(saved.color) ? saved.color : "blue";
+          colorInput.value = savedColor;
+          if (["blue", "navy", "custom"].includes(saved.color)
+              && /^#[0-9a-f]{6}$/i.test(saved.customColor)) {
+            customColorInput.value = saved.customColor;
           } else {
-            // A retired preset (such as the removed heritage green) was saved;
-            // fall back to the default preset rather than leaving the swatch
-            // and the preset menu disagreeing.
-            customColorInput.value = colors[colorInput.value].board;
+            customColorInput.value = colors[savedColor].board;
           }
-          if (saved.proportions in proportionProfiles) proportionsInput.value = saved.proportions;
           if (typeof saved.screws === "boolean") screwsInput.checked = saved.screws;
         }
       } catch (error) {
