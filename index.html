@@ -1,10 +1,12 @@
 <!doctype html>
+<!-- Copyright © 2026 Alex Charyna. All rights reserved for original website code and interface; historical sign designs and third-party marks are not claimed. -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#171c31">
-  <title>Reading Railroad Sign Maker</title>
+  <meta name="author" content="Alex Charyna">
+  <title>READING COMPANY · STATION SIGN STUDIO · ALEX CHARYNA</title>
   <style>
     :root {
       color-scheme: light;
@@ -289,6 +291,9 @@
       line-height: 1.5;
     }
 
+    footer p { margin: 0; }
+    footer .copyright { margin-top: 8px; }
+
     @media (max-width: 720px) {
       .page { width: min(100% - 28px, 560px); padding-top: 28px; }
       .maker { grid-template-columns: 1fr; }
@@ -320,7 +325,7 @@
 <body>
   <main class="page">
     <header>
-      <p class="eyebrow">Reading Company · Station sign studio</p>
+      <p class="eyebrow">READING COMPANY · STATION SIGN STUDIO · ALEX CHARYNA</p>
       <h1>Make a station sign</h1>
       <p class="intro">Build a Reading-inspired station sign and download it as a vector SVG. The maker runs locally in your browser and does not send your text anywhere.</p>
     </header>
@@ -375,7 +380,10 @@
       </div>
     </section>
 
-    <footer>Sign proportions follow Reading Company standard drawing 659-A, "Standard Passenger Station Sign" (Office of Chief Engineer, June 1931). The lettering is an adjustable interpretation of the Reading sign photographs supplied with this workspace, not a scan of a particular original sign.</footer>
+    <footer>
+      <p>Sign proportions follow Reading Company standard drawing 659-A, "Standard Passenger Station Sign" (Office of Chief Engineer, June 1931). The lettering is an adjustable interpretation of the Reading sign photographs supplied with this workspace, not a scan of a particular original sign.</p>
+      <p class="copyright">© 2026 Alex Charyna · All rights reserved for original website code and interface; historical sign designs and third-party marks are not claimed.</p>
+    </footer>
   </main>
 
   <script>
@@ -722,7 +730,7 @@
         if (!current || current.hidden) throw new Error("Enter a valid station name before saving.");
         const output = current.cloneNode(true);
         const metadata = createSvgElement("metadata");
-        metadata.textContent = "Created with Reading Sign Maker by Alex Charyna.";
+        metadata.textContent = "Created with Reading Sign Maker by Alex Charyna. Copyright © 2026 Alex Charyna in the original website code and interface only.";
         output.insertBefore(metadata, output.firstChild);
         return new XMLSerializer().serializeToString(output);
       }
